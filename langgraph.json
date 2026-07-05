@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "my_agent": "./agente2.py:my_agent"
+  },
+  "env": "./.env"
+}

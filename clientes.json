@@ -1,0 +1,62 @@
+[
+  {
+    "nombre": "Ana Paula Souza",
+    "numeroRegistro": "C001",
+    "saldoPuntos": 1250
+  },
+  {
+    "nombre": "Bruno Henrique Lima",
+    "numeroRegistro": "C002",
+    "saldoPuntos": 340
+  },
+  {
+    "nombre": "Carla Mendes Rocha",
+    "numeroRegistro": "C003",
+    "saldoPuntos": 2890
+  },
+  {
+    "nombre": "Diego Fernandes Alves",
+    "numeroRegistro": "C004",
+    "saldoPuntos": 760
+  },
+  {
+    "nombre": "Penelope Hernandez",
+    "numeroRegistro": "C005",
+    "saldoPuntos": 1540
+  },
+  {
+    "nombre": "Felipe Martins Ribeiro",
+    "numeroRegistro": "C006",
+    "saldoPuntos": 95
+  },
+  {
+    "nombre": "Gabriela Pacheco Silva",
+    "numeroRegistro": "C007",
+    "saldoPuntos": 4200
+  },
+  {
+    "nombre": "Henrique Oliveira Santos",
+    "numeroRegistro": "C008",
+    "saldoPuntos": 630
+  },
+  {
+    "nombre": "Isabela Farias Teixeira",
+    "numeroRegistro": "C009",
+    "saldoPuntos": 1875
+  },
+  {
+    "nombre": "Juan Victor Barros",
+    "numeroRegistro": "C010",
+    "saldoPuntos": 510
+  },
+  {
+    "nombre": "Juan de Silva",
+    "numeroRegistro": "C011",
+    "saldoPuntos": 988
+  },
+  {
+    "nombre": "Alvaro Camacho",
+    "numeroRegistro": "C012",
+    "saldoPuntos": 1984
+  }
+]

@@ -7,7 +7,7 @@ from langchain_community.vectorstores import FAISS
 from indexar import embeddings
 from langchain_core.runnables import RunnablePassthrough
 from langchain_core.tools import tool
-
+import json
 from langgraph.graph import START, END, StateGraph
 from langgraph.graph.message import add_messages
 from typing_extensions import TypedDict, Annotated
@@ -23,12 +23,12 @@ llm = ChatGroq(
     model=os.getenv("GROQ_MODEL"),
     temperature=0)
 
-prompt = ChatPromptTemplate.from_template(
-    "Eres un asistente del Petshop Mundo Animalia. Responde de manera amigable y profesional.\n"
-    "Contexto: {context}\n"
-    "Pregunta: {question}\n"
+# prompt = ChatPromptTemplate.from_template(
+#     "Eres un asistente del Petshop Mundo Animalia. Responde de manera amigable y profesional.\n"
+#     "Contexto: {context}\n"
+#     "Pregunta: {question}\n"
 
-)
+# )
 
 vectorstore = FAISS.load_local("vectorstore",embeddings,allow_dangerous_deserialization=True)
 
@@ -49,10 +49,39 @@ def busca_rag(query: str) -> str:
 class Estado(TypedDict):
     messages: Annotated[list,add_messages]
 
+prompt_sistema = "Eres un asistente del Petshop Mundo Animalia. Responde de manera amigable, profesional y concreta. "
+estado_global = Estado({"messages":[SystemMessage(content=prompt_sistema)]})
+
 def llamar_llm(estado: Estado) -> Estado:
     return {"messages":[llm.invoke(estado["messages"])]}
 
-herramientas = [busca_rag]
+with open("clientes.json","r",encoding="utf-8") as f:
+   clientes = json.load(f)
+
+@tool
+def buscar_saldo_por_nombre(parte_nombre):
+    """
+    busca saldo de puntos de un cliente
+    tomando como referencia parte del nombre (case-insensitive).
+
+    :param parte_nombre: parte del nombre que será buscada
+    :return: lista de diccionarios con el nombre, numeroRegistro e saldoPuntos
+    """
+
+    parte_nombre = parte_nombre.lower()
+    resultados = [
+        {
+            "nombre": cliente["nombre"],
+            "numeroRegistro": cliente["numeroRegistro"],
+            "saldoPuntos": cliente["saldoPuntos"]
+        }
+        for cliente in clientes
+        if parte_nombre in cliente["nombre"].lower()
+    ]
+    return resultados
+
+
+herramientas = [busca_rag, buscar_saldo_por_nombre]
 
 llm_con_herramientas = llm.bind_tools(herramientas)
 
@@ -74,9 +103,10 @@ with open("grafo.png","wb") as f:
     f.write(img_data)
 
 def llamar_grafo(texto):
-    return graph.invoke(Estado({"messages":[SystemMessage(content="Eres un asistente del Petshop Mundo Animalia. Responde de manera amigable y profesional."),
-    HumanMessage(content=texto) 
-    ]}))
+    global estado_global
+    estado_global["messages"].append(HumanMessage(content=texto))
+    estado_global = graph.invoke(estado_global)
+    return estado_global["messages"][-1].content
 
 # con chain
 # def llamar_llm(texto):
@@ -85,5 +115,7 @@ def llamar_grafo(texto):
 #     return resultado
 
 if __name__ == "__main__":
-    # print(llamar_llm("Hola, ¿cuáles productos están disponibles?"))
-    print(llamar_grafo("Hola, ¿cuáles productos están disponibles?"))
+    # print(llamar_grafo("Mi nombre es Gabriela"))
+    # print(llamar_grafo("¿cuáles productos están disponibles?"))
+    # print(llamar_grafo("Como me llamo?"))
+    print(llamar_grafo("Mi nombre es Gabriela, número de registro C007, Cuántos puntos tengo?"))
